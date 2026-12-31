@@ -265,9 +265,16 @@ LIVE_SOURCE_REQUIREMENTS = {
     ),
     "low-battery-sleep-return": (
         re.compile(
+            r"\A(?:"
             r"(?=.*\bbrief\b.*\bgrace period\b)"
             r"(?=.*\bexternal power returns\b.*\bbattery recovers\b)"
-            r"(?=.*\bcurrent (?:authorization|product access)\b.*\b(?:allows|permits)\b)",
+            r"(?=.*\bcurrent (?:authorization|product access)\b.*\b(?:allows|permits)\b)"
+            r"|"
+            r"(?=.*\bbrief pause before checking the charge\b[^.]*\bdock reconnects\b)"
+            r"(?=.*\bon battery alone, a higher recovery threshold\b)"
+            r"(?=.*\bexternal power returns, you don['’]t have to charge up to that level\b)"
+            r"(?=.*\bapp connected and access still valid\b[^.]*\bsaved settings\b)"
+            r")",
             re.I,
         ),
         "the adapter grace, external-power or battery recovery paths, and current-authorization boundary",

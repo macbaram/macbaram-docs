@@ -550,6 +550,25 @@ class LiveSourceEvidenceTests(unittest.TestCase):
         )
         self.assertTrue(any("license-access-source-boundary source body must state" in error for error in errors))
 
+    def test_dock_recovery_requires_both_paths_and_current_access(self) -> None:
+        fact_id = "low-battery-sleep-return"
+        facts = {fact_id: {"id": fact_id, "source_url": "https://www.macbaram.com/guides/battery-aware-sleep-prevention/"}}
+        parts = [
+            "MacBaram allows a brief pause before checking the charge in case the dock reconnects.",
+            "On battery alone, a higher recovery threshold keeps the features from switching on and off.",
+            "Once external power returns, you don’t have to charge up to that level.",
+            "With the app connected and access still valid, check that your saved settings have taken effect again.",
+        ]
+        for missing in (None, *parts):
+            with self.subTest(missing=missing):
+                source = " ".join(part for part in parts if part != missing)
+                errors: list[str] = []
+                VALIDATOR.validate_live_source_evidence(errors, facts, fetch=lambda _url: source)
+                if missing is None:
+                    self.assertEqual(errors, [])
+                else:
+                    self.assertTrue(any(f"{fact_id} source body must state" in error for error in errors))
+
     def test_new_public_safe_source_contracts_can_pass(self) -> None:
         facts = {
             "license-access-source-boundary": {
